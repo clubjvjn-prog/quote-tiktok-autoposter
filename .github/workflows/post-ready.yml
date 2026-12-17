@@ -1,0 +1,16 @@
+name: post-ready-video
+on: workflow_dispatch
+jobs:
+  post:
+    runs-on: ubuntu-latest
+    env:
+      BUFFER_API_KEY: ${{ secrets.BUFFER_API_KEY }}
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+      - run: pip install pillow
+      - name: Post the MP4 attached to release Q001
+        run: |
+          URL=$(gh release view Q001 --json assets -q '[.assets[] | select(.name | endswith(".mp4"))][0].url')
+          test -n "$URL"
+          python -c "import sys, post; post.publish(sys.argv[1])" "$URL"
